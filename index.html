@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bingo Premium</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+  <div id="app">
+    <header class="app-header">
+      <div class="header-title">
+        <h1>BINGO <span class="highlight">PREMIUM</span></h1>
+        <p class="developer-credit">Desarrollado por Cesar Coronel</p>
+      </div>
+      <div class="game-controls">
+        <button id="voice-toggle-btn" class="btn secondary">🔊 Voz: ON</button>
+        <button id="load-game-btn" class="btn secondary">Cargar Juego</button>
+        <button id="combos-btn" class="btn secondary">🏷️ Combos y Ventas</button>
+        <button id="print-btn" class="btn secondary">Imprimir Cartones</button>
+        <button id="new-game-btn" class="btn secondary">Nuevo Juego</button>
+      </div>
+    </header>
+
+    <main class="game-container">
+      <!-- Left Panel: Current Ball & Controls -->
+      <section class="draw-section">
+        <div class="current-ball-container">
+          <div id="current-ball" class="ball-display empty">
+            <span>--</span>
+          </div>
+          <p class="label">Bola Actual</p>
+          <div class="stats-row" style="margin-top: 10px; font-weight: 600; font-size: 0.95rem; color: #94a3b8;">
+            Bolas sacadas: <span id="drawn-count" style="color: var(--accent-color); font-weight: 800;">0</span>/75
+          </div>
+        </div>
+
+        <button id="draw-btn" class="btn primary large">SACAR BOLA</button>
+
+        <div class="last-balls">
+          <p class="label-small">Últimas 5</p>
+          <div id="history-row" class="history-row">
+            <!-- JS will populate this -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Panel: The Board -->
+      <section class="board-section">
+        <div id="bingo-board" class="bingo-board">
+          <!-- JS will populate grid -->
+        </div>
+      </section>
+    </main>
+
+    <!-- Player Card Section (Optional/Bottom) -->
+    <section class="player-section">
+      <h2>Tu Cartón</h2>
+      <div class="card-container">
+        <div id="player-card" class="bingo-card">
+          <!-- JS will populate card -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Custom Modal -->
+    <div id="confirmation-modal" class="modal hidden">
+      <div class="modal-content">
+        <h3>¿Nuevo Juego?</h3>
+        <p>¿Estás seguro de querer empezar un juego nuevo? El progreso actual se perderá.</p>
+        <div class="modal-actions">
+          <button id="cancel-btn" class="btn secondary">Cancelar</button>
+          <button id="confirm-btn" class="btn primary">Aceptar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Load Game Modal -->
+    <div id="load-game-modal" class="modal hidden">
+      <div class="modal-content load-modal">
+        <h3>Cargar Juego</h3>
+        <div id="games-list" class="games-list">
+          <!-- JS will populate this -->
+        </div>
+        <div class="modal-actions">
+          <button id="load-cancel-btn" class="btn secondary">Cancelar</button>
+        </div>
+      </div>
+    </div>
+    <!-- Print Cards Modal -->
+    <div id="print-modal" class="modal hidden">
+      <div class="modal-content" style="max-width: 500px;">
+        <h3>Generar & Vender Cartones</h3>
+        
+        <!-- Tabs Header -->
+        <div class="modal-tabs">
+          <button id="tab-print-simple" class="tab-btn active">Impresión Simple</button>
+          <button id="tab-print-combo" class="tab-btn">Venta por Combo</button>
+        </div>
+        
+        <!-- Tab Content: Simple Print -->
+        <div id="pane-print-simple" class="tab-pane">
+          <p style="margin-top: 15px;">¿Cuántos cartones individuales deseas imprimir?</p>
+          <div style="margin: 20px 0;">
+            <input type="number" id="print-count-input" class="print-input" min="1" max="1000" value="6" />
+          </div>
+          <div class="modal-actions">
+            <button id="print-cancel-btn" class="btn secondary">Cancelar</button>
+            <button id="print-confirm-btn" class="btn primary">Imprimir</button>
+          </div>
+        </div>
+        
+        <!-- Tab Content: Combo Sale -->
+        <div id="pane-print-combo" class="tab-pane hidden">
+          <p style="margin-top: 15px;">Selecciona el combo y la cantidad a vender.</p>
+          <div style="margin: 15px 0; text-align: left; display: flex; flex-direction: column; gap: 12px;">
+            <div>
+              <label style="display:block; font-size: 0.9rem; margin-bottom: 5px; color: #94a3b8;">Combo a Vender:</label>
+              <select id="combo-select" class="print-input" style="width: 100%; max-width: 100%; text-align: left; font-size: 1rem; padding: 10px; background: var(--secondary-color); color: var(--text-color); border: 1px solid var(--glass-border);">
+                <!-- Populated dynamically via JS -->
+              </select>
+            </div>
+            
+            <div style="display: flex; gap: 15px;">
+              <div style="flex: 1;">
+                <label style="display:block; font-size: 0.9rem; margin-bottom: 5px; color: #94a3b8;">Cantidad de Combos:</label>
+                <input type="number" id="combo-qty-input" class="print-input" style="width: 100%; font-size: 1.1rem; padding: 8px;" min="1" max="100" value="1" />
+              </div>
+              <div style="flex: 1;">
+                <label style="display:block; font-size: 0.9rem; margin-bottom: 5px; color: #94a3b8;">Serie Inicial:</label>
+                <input type="number" id="combo-serial-input" class="print-input" style="width: 100%; font-size: 1.1rem; padding: 8px;" min="1" value="1001" />
+              </div>
+            </div>
+
+            <!-- Resumen de Venta -->
+            <div id="sale-summary" style="background: rgba(255, 255, 255, 0.05); padding: 12px; border-radius: 8px; border: 1px solid var(--glass-border); text-align: center; margin-top: 10px;">
+              <span style="font-size: 0.95rem; color: #cbd5e1;">Total a Cobrar: </span>
+              <strong id="sale-summary-total" style="font-size: 1.3rem; color: var(--accent-color);">$0.00</strong>
+              <div id="sale-summary-details" style="font-size: 0.8rem; color: #94a3b8; margin-top: 4px;">0 combos de 0 tablas (0 tablas en total)</div>
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button id="combo-cancel-btn" class="btn secondary">Cancelar</button>
+            <button id="combo-confirm-btn" class="btn primary">Vender e Imprimir</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Combos & Sales Modal -->
+    <div id="combos-modal" class="modal hidden">
+      <div class="modal-content load-modal" style="max-width: 700px; width: 95%;">
+        <h3>Gestor de Combos y Ventas</h3>
+        
+        <!-- Combos Tabs Header -->
+        <div class="modal-tabs">
+          <button id="tab-combo-settings" class="tab-btn active">Configuración de Combos</button>
+          <button id="tab-combo-sales" class="tab-btn">Historial de Ventas & Reportes</button>
+        </div>
+        
+        <!-- Tab: Combo Settings -->
+        <div id="pane-combo-settings" class="tab-pane">
+          <div style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 20px; text-align: left; margin-top: 15px;">
+            <!-- Form to Add/Edit Combo -->
+            <div style="background: rgba(255, 255, 255, 0.03); padding: 15px; border-radius: 12px; border: 1px solid var(--glass-border);">
+              <h4 style="margin-bottom: 15px; font-size: 1.1rem; color: var(--primary-color);">Crear / Editar Combo</h4>
+              <form id="combo-form" style="display: flex; flex-direction: column; gap: 12px;">
+                <input type="hidden" id="combo-edit-id" />
+                <div>
+                  <label style="display:block; font-size: 0.85rem; margin-bottom: 4px; color: #94a3b8;">Nombre del Combo:</label>
+                  <input type="text" id="combo-name-input" class="print-input" style="width:100%; text-align:left; font-size: 0.95rem; padding: 8px;" placeholder="Ej. Combo Familiar" required />
+                </div>
+                <div style="display: flex; gap: 10px;">
+                  <div style="flex:1;">
+                    <label style="display:block; font-size: 0.85rem; margin-bottom: 4px; color: #94a3b8;">Nº Hojas:</label>
+                    <input type="number" id="combo-sheets-input" class="print-input" style="width:100%; font-size: 0.95rem; padding: 8px;" min="1" value="1" required />
+                  </div>
+                  <div style="flex:1;">
+                    <label style="display:block; font-size: 0.85rem; margin-bottom: 4px; color: #94a3b8;">Cuadros/Hoja:</label>
+                    <select id="combo-cards-per-sheet-input" class="print-input" style="width:100%; font-size: 0.95rem; padding: 8px; background: var(--secondary-color); color: var(--text-color); border: 1px solid var(--glass-border);">
+                      <option value="6" selected>6 Cuadros</option>
+                      <option value="4">4 Cuadros</option>
+                      <option value="3">3 Cuadros</option>
+                      <option value="2">2 Cuadros</option>
+                      <option value="1">1 Cuadro</option>
+                    </select>
+                  </div>
+                </div>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                  <div style="flex:1;">
+                    <label style="display:block; font-size: 0.85rem; margin-bottom: 4px; color: #94a3b8;">Precio ($):</label>
+                    <input type="number" id="combo-price-input" class="print-input" style="width:100%; font-size: 0.95rem; padding: 8px;" min="0" step="0.01" value="2.50" required />
+                  </div>
+                  <div style="flex:1; text-align: center; padding-top: 15px;">
+                    <span style="font-size: 0.8rem; color: #94a3b8;">Total Tablas:</span>
+                    <div id="combo-total-cards-badge" style="font-weight: 800; font-size: 1.1rem; color: var(--accent-color);">6</div>
+                  </div>
+                </div>
+                <div style="display: flex; gap: 10px; margin-top: 5px;">
+                  <button type="button" id="combo-form-reset" class="btn secondary small" style="flex: 1;">Limpiar</button>
+                  <button type="submit" id="combo-form-submit" class="btn primary small" style="flex: 2;">Guardar Combo</button>
+                </div>
+              </form>
+            </div>
+            
+            <!-- List of existing combos -->
+            <div style="display:flex; flex-direction:column; gap:10px;">
+              <h4 style="font-size: 1.1rem; color: #cbd5e1; margin-bottom: 5px;">Lista de Combos</h4>
+              <div id="settings-combos-list" style="max-height: 250px; overflow-y: auto; display:flex; flex-direction:column; gap:8px;">
+                <!-- Populated dynamically via JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Tab: Combo Sales History & Dashboard -->
+        <div id="pane-combo-sales" class="tab-pane hidden">
+          <!-- Mini Dashboard -->
+          <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin: 15px 0;">
+            <div style="background: var(--glass-bg); padding: 12px; border-radius: 12px; border: 1px solid var(--glass-border);">
+              <span style="font-size: 0.8rem; color: #94a3b8;">Total Recaudado</span>
+              <h3 id="dash-earnings" style="margin-top: 5px; color: var(--accent-color); font-size: 1.5rem; font-weight: 800;">$0.00</h3>
+            </div>
+            <div style="background: var(--glass-bg); padding: 12px; border-radius: 12px; border: 1px solid var(--glass-border);">
+              <span style="font-size: 0.8rem; color: #94a3b8;">Combos Vendidos</span>
+              <h3 id="dash-sales-count" style="margin-top: 5px; color: var(--primary-color); font-size: 1.5rem; font-weight: 800;">0</h3>
+            </div>
+            <div style="background: var(--glass-bg); padding: 12px; border-radius: 12px; border: 1px solid var(--glass-border);">
+              <span style="font-size: 0.8rem; color: #94a3b8;">Tablas Vendidas</span>
+              <h3 id="dash-cards-count" style="margin-top: 5px; color: #10b981; font-size: 1.5rem; font-weight: 800;">0</h3>
+            </div>
+          </div>
+          
+          <div style="text-align: left; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;">
+            <h4 style="font-size: 1.1rem; color: #cbd5e1;">Historial de Ventas</h4>
+            <button id="clear-sales-btn" class="btn secondary small" style="background: rgba(239, 68, 68, 0.1); border-color: rgba(239, 68, 68, 0.2); color: #fca5a5;">Limpiar Historial</button>
+          </div>
+          
+          <div style="max-height: 200px; overflow-y: auto; background: rgba(255, 255, 255, 0.02); border-radius: 12px; border: 1px solid var(--glass-border);">
+            <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.85rem;">
+              <thead>
+                <tr style="border-bottom: 1px solid var(--glass-border); color: #94a3b8;">
+                  <th style="padding: 10px 8px;">Serie</th>
+                  <th style="padding: 10px 8px;">Combo</th>
+                  <th style="padding: 10px 8px; text-align: center;">Tablas</th>
+                  <th style="padding: 10px 8px; text-align: right;">Total</th>
+                  <th style="padding: 10px 8px; text-align: right;">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="sales-history-tbody">
+                <!-- Populated dynamically via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+        
+        <div class="modal-actions" style="margin-top: 20px;">
+          <button id="combos-close-btn" class="btn secondary">Cerrar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+
+</html>
