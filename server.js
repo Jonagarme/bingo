@@ -81,6 +81,9 @@ app.get('*', (req, res, next) => {
     if (req.path === '/print.html') {
         return res.sendFile(join(__dirname, 'dist', 'print.html'));
     }
+    if (req.path === '/validar.html') {
+        return res.sendFile(join(__dirname, 'dist', 'validar.html'));
+    }
     res.sendFile(join(__dirname, 'dist', 'index.html'));
 });
 

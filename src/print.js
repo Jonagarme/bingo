@@ -1,5 +1,6 @@
-// src/print.js - Genera cartones de bingo para impresión
-// Lee el parámetro 'count' de la URL (default 1) y genera esa cantidad de cartones
+// src/print.js - Genera cartones de bingo con firma antifraude y Código QR a nivel de HOJA
+import QRCode from 'qrcode';
+import { encodeSheetSecurity } from './security.js';
 
 function getLetterRanges() {
     return {
@@ -34,7 +35,7 @@ function createCardElement(card, globalCardIndex, colType, gameId, comboInfo = n
     const container = document.createElement('div');
     container.className = 'bingo-card-print';
 
-    // Corner badge ribbon for Tabla X
+    // Corner badge ribbon para Tabla X
     const badge = document.createElement('div');
     badge.className = `card-corner-badge ${colType}`;
     badge.innerHTML = `<span>Tabla ${globalCardIndex}</span>`;
@@ -43,7 +44,7 @@ function createCardElement(card, globalCardIndex, colType, gameId, comboInfo = n
     const table = document.createElement('table');
     const letters = ['B', 'I', 'N', 'G', 'O'];
 
-    // Header row with BINGO letters
+    // Header row con letras BINGO
     const headerRow = document.createElement('tr');
     headerRow.className = 'card-header-row';
     letters.forEach(l => {
@@ -53,7 +54,7 @@ function createCardElement(card, globalCardIndex, colType, gameId, comboInfo = n
     });
     table.appendChild(headerRow);
 
-    // 5 rows of numbers
+    // 5 filas de números
     for (let r = 0; r < 5; r++) {
         const row = document.createElement('tr');
         letters.forEach(l => {
@@ -89,11 +90,10 @@ function createCardElement(card, globalCardIndex, colType, gameId, comboInfo = n
         container.appendChild(comboTag);
     }
 
-    // Under-card disclaimer footer
+    // Pie de cartón con aviso
     const cardFooter = document.createElement('div');
     cardFooter.className = 'card-print-footer';
 
-    // Generate valid date (1 month in the future)
     const date = new Date();
     date.setMonth(date.getMonth() + 1);
     const dayNames = ['DOMINGO', 'LUNES', 'MARTES', 'MIÉRCOLES', 'JUEVES', 'VIERNES', 'SÁBADO'];
@@ -104,15 +104,15 @@ function createCardElement(card, globalCardIndex, colType, gameId, comboInfo = n
     const year = date.getFullYear();
     const validUntilStr = `VÁLIDO HASTA ${dayName} ${day}/${month}/${year}`;
 
-    cardFooter.innerHTML = `${validUntilStr} | PROHIBIDA SU COPIA TOTAL O PARCIAL`;
+    cardFooter.innerHTML = `${validUntilStr} | TABLA #${globalCardIndex} | PROHIBIDA SU COPIA`;
     container.appendChild(cardFooter);
 
     return container;
 }
 
-function renderCards(count, gameId, comboParams = null) {
+async function renderCards(count, gameId, comboParams = null) {
     const container = document.getElementById('print-container');
-    container.innerHTML = ''; // clear any existing content
+    container.innerHTML = '';
 
     const cardsPerPage = (comboParams && comboParams.cardsPerSheet) ? comboParams.cardsPerSheet : 6;
     const pageCount = Math.ceil(count / cardsPerPage);
@@ -121,20 +121,19 @@ function renderCards(count, gameId, comboParams = null) {
         const pageEl = document.createElement('div');
         pageEl.className = 'print-page';
 
-        // Cards grid
         const gridEl = document.createElement('div');
         gridEl.className = `cards-grid grid-${cardsPerPage}`;
 
         const startIdx = p * cardsPerPage;
+        const pageCardsList = [];
 
+        // Generar primero todas las tablas de esta página
         for (let i = startIdx; i < startIdx + cardsPerPage; i++) {
             if (i < count) {
                 const card = generateCard();
                 const globalIndex = i + 1;
-                // Column is left for odd indices (0, 2, 4 in 0-indexed page) and right for even (1, 3, 5)
                 const colType = (i % 2 === 0) ? 'left' : 'right';
-                
-                // Calcular información de combo si existe
+
                 let comboInfo = null;
                 if (comboParams) {
                     const comboInstanceIndex = Math.floor(i / comboParams.comboSize);
@@ -154,38 +153,71 @@ function renderCards(count, gameId, comboParams = null) {
                     };
                 }
 
-                const cardEl = createCardElement(card, globalIndex, colType, gameId, comboInfo);
-                gridEl.appendChild(cardEl);
-            } else {
-                // If count is not multiple of cardsPerPage, append an empty/invisible placeholder div to maintain the grid layout
-                const placeholder = document.createElement('div');
-                placeholder.className = 'bingo-card-placeholder';
-                gridEl.appendChild(placeholder);
+                pageCardsList.push({ card, globalIndex, colType, comboInfo });
             }
         }
+
+        // Renderizar las celdas de las tablas en la grilla
+        pageCardsList.forEach(item => {
+            const cardEl = createCardElement(item.card, item.globalIndex, item.colType, gameId, item.comboInfo);
+            gridEl.appendChild(cardEl);
+        });
+
+        // Si la grilla no se llena completa, agregar placeholders
+        const remainingInGrid = cardsPerPage - pageCardsList.length;
+        for (let r = 0; r < remainingInGrid; r++) {
+            const placeholder = document.createElement('div');
+            placeholder.className = 'bingo-card-placeholder';
+            gridEl.appendChild(placeholder);
+        }
+
         pageEl.appendChild(gridEl);
 
-        // Add vertical divider line
+        // Divisor vertical
         const dividerEl = document.createElement('div');
         dividerEl.className = 'vertical-divider';
         pageEl.appendChild(dividerEl);
 
-        // Add gutter text (Top: Juego #XXXXX)
+        // Generar QR de seguridad a nivel de HOJA
+        const pageIndex = p + 1;
+        const { securityCode, validationUrl } = encodeSheetSecurity(gameId, pageIndex, pageCardsList);
+        
+        let qrDataUrl = '';
+        try {
+            qrDataUrl = await QRCode.toDataURL(validationUrl, {
+                margin: 1,
+                width: 140,
+                color: { dark: '#000000', light: '#ffffff' }
+            });
+        } catch (err) {
+            console.error('Error generando QR de hoja:', err);
+        }
+
+        // Texto del margen superior (Juego #)
         const gutterTop = document.createElement('div');
         gutterTop.className = 'gutter-text-top';
         gutterTop.textContent = `Juego #${gameId}`;
         pageEl.appendChild(gutterTop);
 
-        // Add gutter text (Middle: URL running vertically)
+        // Texto del margen central
         const gutterMiddle = document.createElement('div');
         gutterMiddle.className = 'gutter-text-middle';
-        gutterMiddle.textContent = 'WWW.TABLASDEBINGO.COM | WWW.TABLASDEBINGO.COM | WWW.TABLASDEBINGO.COM';
+        gutterMiddle.textContent = 'WWW.TABLASDEBINGO.COM | SEGURO & CERTIFICADO | WWW.TABLASDEBINGO.COM';
         pageEl.appendChild(gutterMiddle);
 
-        // Add page horizontal footer
+        // Pie de página horizontal con Banner de Seguridad QR de la HOJA
         const pageFooter = document.createElement('div');
         pageFooter.className = 'page-horizontal-footer';
-        pageFooter.textContent = 'WWW.TABLASDEBINGO.COM | WWW.TABLASDEBINGO.COM | WWW.TABLASDEBINGO.COM | WWW.TABLASDEBINGO.COM';
+        pageFooter.innerHTML = `
+            <div class="page-security-banner">
+                ${qrDataUrl ? `<img class="page-qr-img" src="${qrDataUrl}" alt="QR Hoja" />` : ''}
+                <div class="page-security-info">
+                    <div class="page-security-title">VERIFICACIÓN DE AUTENTICIDAD DE HOJA ${pageIndex} DE ${pageCount}</div>
+                    <div class="page-security-code">CÓDIGO DE FIRMA: <strong>${securityCode}</strong> | JUEGO #${gameId}</div>
+                    <div class="page-security-sub">Escanee el QR con cualquier teléfono para validar la autenticidad de las ${pageCardsList.length} tablas de esta hoja</div>
+                </div>
+            </div>
+        `;
         pageEl.appendChild(pageFooter);
 
         container.appendChild(pageEl);
@@ -197,7 +229,7 @@ function getQueryParam(name) {
     return params.get(name);
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
     const isCombo = getQueryParam('isCombo') === 'true';
     let count = 1;
     let comboParams = null;
@@ -222,9 +254,9 @@ document.addEventListener('DOMContentLoaded', () => {
         gameId = gameId.toString().padStart(5, '0');
     }
 
-    renderCards(count, gameId, comboParams);
+    await renderCards(count, gameId, comboParams);
 
-    // Agregar botón flotante de imprimir (oculto en impresión física)
+    // Agregar botón flotante de imprimir
     const btnContainer = document.createElement('div');
     btnContainer.className = 'reprint-btn-container no-print';
     const printBtn = document.createElement('button');
@@ -237,5 +269,5 @@ document.addEventListener('DOMContentLoaded', () => {
     // Lanzar diálogo de impresión automáticamente
     setTimeout(() => {
         window.print();
-    }, 500);
+    }, 600);
 });

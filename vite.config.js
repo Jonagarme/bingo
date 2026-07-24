@@ -6,7 +6,8 @@ export default defineConfig({
         rollupOptions: {
             input: {
                 main: resolve(__dirname, 'index.html'),
-                print: resolve(__dirname, 'print.html')
+                print: resolve(__dirname, 'print.html'),
+                validar: resolve(__dirname, 'validar.html')
             }
         }
     },

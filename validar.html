@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verificación de Autenticidad | Bingo Web</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./style.css">
+    <style>
+        .validar-container {
+            max-width: 650px;
+            margin: 40px auto;
+            padding: 30px;
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+            color: #ffffff;
+        }
+
+        .validar-header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .validar-header h1 {
+            font-size: 2.2rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #00d2d3, #54a0ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+        }
+
+        .status-card {
+            border-radius: 16px;
+            padding: 24px;
+            text-align: center;
+            margin-bottom: 30px;
+            transition: all 0.3s ease;
+        }
+
+        .status-card.valid {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(5, 150, 105, 0.3));
+            border: 2px solid #10b981;
+            box-shadow: 0 0 30px rgba(16, 185, 129, 0.25);
+        }
+
+        .status-card.invalid {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.2), rgba(185, 28, 28, 0.3));
+            border: 2px solid #ef4444;
+            box-shadow: 0 0 30px rgba(239, 68, 68, 0.25);
+        }
+
+        .status-icon {
+            font-size: 3.5rem;
+            margin-bottom: 10px;
+            line-height: 1;
+        }
+
+        .status-title {
+            font-size: 1.5rem;
+            font-weight: 900;
+            margin-bottom: 8px;
+        }
+
+        .status-card.valid .status-title { color: #34d399; }
+        .status-card.invalid .status-title { color: #f87171; }
+
+        .status-code {
+            display: inline-block;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-family: monospace;
+            font-size: 1.1rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin-top: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .card-preview-section {
+            background: rgba(30, 41, 59, 0.7);
+            border-radius: 16px;
+            padding: 20px;
+            margin-top: 25px;
+        }
+
+        .card-preview-section h3 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 15px;
+            color: #94a3b8;
+        }
+
+        .certified-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 6px;
+            margin: 0 auto;
+        }
+
+        .certified-table th {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            color: #ffffff;
+            font-weight: 900;
+            font-size: 1.4rem;
+            border-radius: 8px;
+            padding: 10px;
+            text-align: center;
+        }
+
+        .certified-table td {
+            background: rgba(255, 255, 255, 0.95);
+            color: #0f172a;
+            font-weight: 900;
+            font-size: 1.3rem;
+            text-align: center;
+            padding: 12px 5px;
+            border-radius: 8px;
+        }
+
+        .certified-table td.free-space-cell {
+            background: linear-gradient(135deg, #00d2d3, #54a0ff);
+            color: #ffffff;
+            font-size: 0.85rem;
+            font-weight: 900;
+        }
+
+        .action-btns {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .action-btn {
+            background: #3b82f6;
+            color: white;
+            text-decoration: none;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 700;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            background: #2563eb;
+            box-shadow: 0 5px 15px rgba(59, 130, 246, 0.4);
+        }
+
+        .action-btn.secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: #e2e8f0;
+        }
+
+        .action-btn.secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <div class="validar-container">
+        <div class="validar-header">
+            <h1>🛡️ Verificación de Autenticidad</h1>
+            <p style="color: #94a3b8;">Sistema Antifraude y Certificación de Cartones de Bingo</p>
+        </div>
+
+        <div id="status-card" class="status-card">
+            <!-- Cargando o Resultado de la Validación -->
+            <div class="status-icon">⏳</div>
+            <div class="status-title">Verificando firma de seguridad...</div>
+        </div>
+
+        <div id="card-details" class="card-preview-section" style="display: none;">
+            <h3>Números Oficiales Certificados por el Sistema</h3>
+            <table class="certified-table">
+                <thead>
+                    <tr>
+                        <th>B</th>
+                        <th>I</th>
+                        <th>N</th>
+                        <th>G</th>
+                        <th>O</th>
+                    </tr>
+                </thead>
+                <tbody id="certified-table-body">
+                    <!-- Filas generadas dinámicamente -->
+                </tbody>
+            </table>
+        </div>
+
+        <div class="action-btns">
+            <a href="/" class="action-btn">🎮Ir al Juego Principal</a>
+            <a href="/print.html" class="action-btn secondary">🖨️ Imprimir Cartones</a>
+        </div>
+    </div>
+
+    <script type="module" src="./src/validar.js"></script>
+</body>
+</html>

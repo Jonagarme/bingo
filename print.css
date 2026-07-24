@@ -33,15 +33,21 @@ body {
     position: relative;
     width: 210mm;
     height: 297mm;
-    padding: 15mm 15mm;
+    padding: 12mm 15mm 22mm 15mm; /* 22mm bottom padding to leave room for footer */
     background: #ffffff;
     box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     page-break-after: always;
+    break-after: page;
     page-break-inside: avoid;
     overflow: hidden;
+}
+
+.print-page:last-child {
+    page-break-after: avoid !important;
+    break-after: avoid !important;
 }
 
 /* Grilla de cartones adaptable por hoja */
@@ -49,9 +55,9 @@ body {
     display: grid;
     grid-template-columns: 1fr 1fr;
     grid-template-rows: 1fr 1fr 1fr;
-    gap: 12mm 22mm;
+    gap: 10mm 20mm;
     width: 100%;
-    height: calc(100% - 15mm); /* Dejar espacio abajo para el footer horizontal */
+    height: 100%;
     z-index: 10;
 }
 
@@ -160,22 +166,30 @@ body {
     align-items: center;
     justify-content: center;
     height: 100%;
+    gap: 1px;
 }
 
 .free-space-title {
-    font-size: 8px;
+    font-size: 6.5px;
     font-weight: 900;
     color: #000000;
-    line-height: 1.1;
+    line-height: 1;
     text-transform: uppercase;
 }
 
+.free-space-qr {
+    width: 28px;
+    height: 28px;
+    object-fit: contain;
+    margin: 1px 0;
+}
+
 .free-space-code {
-    font-size: 7px;
+    font-size: 5px;
     font-weight: 900;
-    color: #333333;
+    color: #1e293b;
     line-height: 1;
-    margin-top: 1px;
+    letter-spacing: -0.2px;
 }
 
 /* Ribbon diagonal en las esquinas */
@@ -278,28 +292,84 @@ body {
     z-index: 2;
 }
 
-/* Pie de página horizontal de la hoja */
+/* Pie de página horizontal de la hoja con QR de Hoja */
 .page-horizontal-footer {
     position: absolute;
-    bottom: 10mm;
-    left: 0;
+    bottom: 3mm;
+    left: 15mm;
+    right: 15mm;
+    height: 16mm;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-top: 1.5px solid #000000;
+    padding-top: 1mm;
+    background: #ffffff;
+    z-index: 20;
+}
+
+.page-security-banner {
+    display: flex;
+    align-items: center;
+    gap: 10px;
     width: 100%;
-    text-align: center;
-    font-size: 8.5px;
+    justify-content: center;
+}
+
+.page-qr-img {
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+    border: 1.5px solid #000000;
+    border-radius: 4px;
+    background: #ffffff;
+}
+
+.page-security-info {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+}
+
+.page-security-title {
+    font-size: 8px;
     font-weight: 900;
     color: #000000;
-    letter-spacing: 2px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+.page-security-code {
+    font-size: 7.5px;
+    font-weight: 700;
+    color: #1e293b;
+    margin: 0.5px 0;
+}
+
+.page-security-sub {
+    font-size: 6.5px;
+    font-weight: 600;
+    color: #475569;
 }
 
 /* Estilos de Impresión */
 @media print {
-    body {
+    @page {
+        size: A4 portrait;
+        margin: 0;
+    }
+
+    html, body {
         background: #ffffff;
         padding: 0;
+        margin: 0;
+        height: 100%;
+        overflow: visible;
     }
 
     .print-container {
         padding: 0;
+        margin: 0;
         background: transparent;
         gap: 0;
     }
@@ -309,7 +379,17 @@ body {
         box-shadow: none;
         width: 210mm;
         height: 297mm;
-        page-break-after: always;
+        max-height: 297mm;
+        page-break-after: always !important;
+        break-after: page !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+        box-sizing: border-box;
+    }
+
+    .print-page:last-child {
+        page-break-after: avoid !important;
+        break-after: avoid !important;
     }
 
     .no-print {
