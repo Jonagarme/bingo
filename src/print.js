@@ -1,5 +1,6 @@
 // src/print.js - Genera cartones de bingo con firma antifraude y Código QR a nivel de HOJA
 import QRCode from 'qrcode';
+import html2pdf from 'html2pdf.js';
 import { encodeSheetSecurity } from './security.js';
 
 function getLetterRanges() {
@@ -194,11 +195,6 @@ async function renderCards(count, gameId, comboParams = null) {
 
         pageEl.appendChild(gridEl);
 
-        // Divisor vertical
-        const dividerEl = document.createElement('div');
-        dividerEl.className = 'vertical-divider';
-        pageEl.appendChild(dividerEl);
-
         // Generar QR de seguridad a nivel de HOJA
         const pageIndex = p + 1;
         const { securityCode, validationUrl } = encodeSheetSecurity(gameId, pageIndex, pageCardsList);
@@ -213,18 +209,6 @@ async function renderCards(count, gameId, comboParams = null) {
         } catch (err) {
             console.error('Error generando QR de hoja:', err);
         }
-
-        // Texto del margen superior (Juego #)
-        const gutterTop = document.createElement('div');
-        gutterTop.className = 'gutter-text-top';
-        gutterTop.textContent = `Juego #${gameId}`;
-        pageEl.appendChild(gutterTop);
-
-        // Texto del margen central
-        const gutterMiddle = document.createElement('div');
-        gutterMiddle.className = 'gutter-text-middle';
-        gutterMiddle.textContent = 'WWW.TABLASDEBINGO.COM | SEGURO & CERTIFICADO | WWW.TABLASDEBINGO.COM';
-        pageEl.appendChild(gutterMiddle);
 
         // Pie de página horizontal con Banner de Seguridad QR de la HOJA
         const pageFooter = document.createElement('div');
@@ -277,18 +261,111 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     await renderCards(count, gameId, comboParams);
 
-    // Agregar botón flotante de imprimir
-    const btnContainer = document.createElement('div');
-    btnContainer.className = 'reprint-btn-container no-print';
-    const printBtn = document.createElement('button');
-    printBtn.className = 'reprint-btn';
-    printBtn.innerHTML = '🖨️ Imprimir Cartones';
-    printBtn.onclick = () => window.print();
-    btnContainer.appendChild(printBtn);
-    document.body.appendChild(btnContainer);
+    // Agregar barra flotante de acciones (Guardar PDF, Imprimir, Volver)
+    const barContainer = document.createElement('div');
+    barContainer.className = 'print-action-bar no-print';
 
-    // Lanzar diálogo de impresión automáticamente
-    setTimeout(() => {
-        window.print();
-    }, 600);
+    // Botón Guardar en PDF (Directo para celular y PC)
+    const pdfBtn = document.createElement('button');
+    pdfBtn.id = 'download-pdf-btn';
+    pdfBtn.className = 'action-btn primary';
+    pdfBtn.innerHTML = '📄 Guardar en PDF';
+    pdfBtn.onclick = () => generatePDF(gameId);
+
+    // Botón Imprimir (Manual)
+    const printBtn = document.createElement('button');
+    printBtn.className = 'action-btn secondary';
+    printBtn.innerHTML = '🖨️ Imprimir';
+    printBtn.onclick = () => window.print();
+
+    // Botón Volver
+    const backBtn = document.createElement('button');
+    backBtn.className = 'action-btn outline';
+    backBtn.innerHTML = '⬅️ Volver';
+    backBtn.onclick = () => {
+        if (window.opener) {
+            window.close();
+        } else {
+            window.history.back();
+        }
+    };
+
+    barContainer.appendChild(pdfBtn);
+    barContainer.appendChild(printBtn);
+    barContainer.appendChild(backBtn);
+    document.body.appendChild(barContainer);
 });
+
+async function generatePDF(gameId) {
+    const pdfBtn = document.getElementById('download-pdf-btn');
+    const originalText = pdfBtn ? pdfBtn.innerHTML : '📄 Guardar en PDF';
+    const container = document.getElementById('print-container');
+    if (!container) return;
+
+    // Guardar estilos originales del contenedor y páginas
+    const origPadding = container.style.padding;
+    const origGap = container.style.gap;
+    const origBg = container.style.background;
+    const pages = container.querySelectorAll('.print-page');
+
+    try {
+        if (pdfBtn) {
+            pdfBtn.disabled = true;
+            pdfBtn.innerHTML = '⏳ Generando PDF...';
+        }
+
+        // Eliminar espaciado y márgenes que causan la hoja en blanco extra
+        container.style.padding = '0px';
+        container.style.gap = '0px';
+        container.style.background = '#ffffff';
+
+        pages.forEach((p, idx) => {
+            p.style.boxShadow = 'none';
+            p.style.margin = '0px';
+            p.style.height = '296mm';
+            p.style.maxHeight = '296mm';
+            if (idx === pages.length - 1) {
+                p.style.pageBreakAfter = 'avoid';
+                p.style.breakAfter = 'avoid';
+            }
+        });
+
+        const opt = {
+            margin: 0,
+            filename: `Cartones_Bingo_Juego_${gameId}.pdf`,
+            image: { type: 'jpeg', quality: 0.98 },
+            html2canvas: { 
+                scale: 2, 
+                useCORS: true, 
+                logging: false,
+                scrollY: 0
+            },
+            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+            pagebreak: { mode: ['css', 'legacy'] }
+        };
+
+        await html2pdf().set(opt).from(container).save();
+    } catch (err) {
+        console.error('Error al generar el PDF:', err);
+        alert('Hubo un error al generar el archivo PDF. Se procederá a abrir la vista de impresión del navegador para guardar como PDF.');
+        window.print();
+    } finally {
+        // Restaurar estilos originales en pantalla
+        container.style.padding = origPadding;
+        container.style.gap = origGap;
+        container.style.background = origBg;
+        pages.forEach(p => {
+            p.style.boxShadow = '';
+            p.style.margin = '';
+            p.style.height = '';
+            p.style.maxHeight = '';
+            p.style.pageBreakAfter = '';
+            p.style.breakAfter = '';
+        });
+
+        if (pdfBtn) {
+            pdfBtn.disabled = false;
+            pdfBtn.innerHTML = originalText;
+        }
+    }
+}
