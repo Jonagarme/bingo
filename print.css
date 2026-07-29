@@ -50,6 +50,23 @@ body {
     break-after: avoid !important;
 }
 
+/* Marca de Agua Gigante de Fondo para TODA la Hoja A4 */
+.page-watermark {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 90%;
+    height: 85%;
+    background-image: url('/bingo.png');
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    opacity: 0.18; /* Opacidad nítida al fondo de toda la hoja */
+    pointer-events: none;
+    z-index: 0;
+}
+
 /* Grilla de cartones adaptable por hoja */
 .cards-grid {
     display: grid;
@@ -100,14 +117,78 @@ body {
     position: relative;
     width: 100%;
     height: 100%;
-    background: #fdfbf7; /* Crema suave */
+    background: rgba(253, 251, 247, 0.78); /* Semi-transparente para ver la marca de agua de la hoja */
     border: 3.5px solid #000000;
     border-radius: 6px;
-    padding: 8px 8px 4px 8px; /* Ajuste de padding */
+    padding: 6px 6px 4px 6px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     overflow: hidden;
+}
+
+/* Marca de Agua con la imagen bingo.png */
+.card-watermark {
+    position: absolute;
+    top: 52%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 82%;
+    height: 72%;
+    background-image: url('/bingo.png');
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    opacity: 0.14;
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* Capa superior para garantizar la nitidez de texto sobre la marca de agua */
+.bingo-card-print table,
+.card-top-number-header,
+.card-combo-tag,
+.card-print-footer,
+.card-corner-badge {
+    position: relative;
+    z-index: 2;
+}
+
+/* Encabezado con Número de Tabla */
+.card-top-number-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 2px 4px 3px 4px;
+    margin-bottom: 2px;
+    border-bottom: 1.5px solid #000000;
+    z-index: 3;
+}
+
+.bingo-card-print.badge-left .card-top-number-header {
+    padding-left: 36px;
+}
+
+.bingo-card-print.badge-right .card-top-number-header {
+    padding-right: 36px;
+}
+
+.card-brand-title {
+    font-size: 8px;
+    font-weight: 900;
+    letter-spacing: 0.5px;
+    color: #000000;
+    text-transform: uppercase;
+}
+
+.card-number-tag {
+    font-size: 9px;
+    font-weight: 900;
+    color: #ffffff;
+    background: #000000;
+    padding: 1px 6px;
+    border-radius: 3px;
+    letter-spacing: 0.5px;
 }
 
 .bingo-card-placeholder {
@@ -125,7 +206,7 @@ body {
 
 /* Cabecera BINGO */
 .bingo-card-print th {
-    background: #ffffff !important;
+    background: rgba(255, 255, 255, 0.92) !important;
     color: #000000 !important;
     font-weight: 900;
     font-size: 2.1rem;
@@ -137,7 +218,7 @@ body {
 
 /* Celdas numéricas */
 .bingo-card-print td {
-    background: #ffffff !important;
+    background: rgba(255, 255, 255, 0.82) !important;
     color: #000000 !important;
     border: 2px solid #000000;
     text-align: center;
@@ -153,8 +234,7 @@ body {
     background: #ffffff !important;
     position: relative;
     padding: 2px;
-    /* Imagen de fondo / Marca de agua de estrella */
-    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50 2 L53 38 L88 12 L62 46 L98 50 L62 54 L88 88 L53 62 L50 98 L47 62 L12 88 L38 54 L2 50 L38 46 L12 12 L47 38 Z' fill='%2300d2d3' opacity='0.22'/><text x='50' y='55' font-family='sans-serif' font-weight='900' font-size='18' fill='%2300d2d3' opacity='0.22' text-anchor='middle'>BINGO</text></svg>") !important;
+    background-image: url('/bingo.png') !important;
     background-size: contain !important;
     background-position: center !important;
     background-repeat: no-repeat !important;
@@ -167,21 +247,24 @@ body {
     justify-content: center;
     height: 100%;
     gap: 1px;
+    background: rgba(255, 255, 255, 0.82);
+    border-radius: 3px;
+    padding: 1px;
 }
 
 .free-space-title {
-    font-size: 6.5px;
+    font-size: 6px;
     font-weight: 900;
     color: #000000;
     line-height: 1;
     text-transform: uppercase;
 }
 
-.free-space-qr {
-    width: 28px;
-    height: 28px;
-    object-fit: contain;
-    margin: 1px 0;
+.free-space-num {
+    font-size: 6px;
+    font-weight: 900;
+    color: #000000;
+    line-height: 1;
 }
 
 .free-space-code {

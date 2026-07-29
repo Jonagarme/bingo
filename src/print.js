@@ -33,13 +33,28 @@ function generateCard() {
 
 function createCardElement(card, globalCardIndex, colType, gameId, comboInfo = null) {
     const container = document.createElement('div');
-    container.className = 'bingo-card-print';
+    container.className = `bingo-card-print badge-${colType}`;
+
+    // Marca de agua con la imagen bingo.png
+    const watermark = document.createElement('div');
+    watermark.className = 'card-watermark';
+    container.appendChild(watermark);
 
     // Corner badge ribbon para Tabla X
     const badge = document.createElement('div');
     badge.className = `card-corner-badge ${colType}`;
     badge.innerHTML = `<span>Tabla ${globalCardIndex}</span>`;
     container.appendChild(badge);
+
+    // Encabezado superior con marca y número de tabla destacado
+    const cardHeader = document.createElement('div');
+    cardHeader.className = 'card-top-number-header';
+    const formattedNum = String(globalCardIndex).padStart(3, '0');
+    cardHeader.innerHTML = `
+        <span class="card-brand-title">BINGO PREMIUM</span>
+        <span class="card-number-tag">TABLA Nº ${formattedNum}</span>
+    `;
+    container.appendChild(cardHeader);
 
     const table = document.createElement('table');
     const letters = ['B', 'I', 'N', 'G', 'O'];
@@ -64,6 +79,7 @@ function createCardElement(card, globalCardIndex, colType, gameId, comboInfo = n
                 td.innerHTML = `
                     <div class="free-space-content">
                         <span class="free-space-title">GRAN BINGO</span>
+                        <span class="free-space-num">TABLA Nº ${globalCardIndex}</span>
                         <span class="free-space-code">${gameId}-${globalCardIndex}</span>
                     </div>
                 `;
@@ -104,7 +120,7 @@ function createCardElement(card, globalCardIndex, colType, gameId, comboInfo = n
     const year = date.getFullYear();
     const validUntilStr = `VÁLIDO HASTA ${dayName} ${day}/${month}/${year}`;
 
-    cardFooter.innerHTML = `${validUntilStr} | TABLA #${globalCardIndex} | PROHIBIDA SU COPIA`;
+    cardFooter.innerHTML = `${validUntilStr} | TABLA Nº ${globalCardIndex} | PROHIBIDA SU COPIA`;
     container.appendChild(cardFooter);
 
     return container;
@@ -120,6 +136,11 @@ async function renderCards(count, gameId, comboParams = null) {
     for (let p = 0; p < pageCount; p++) {
         const pageEl = document.createElement('div');
         pageEl.className = 'print-page';
+
+        // Marca de agua gigante en el fondo de toda la hoja A4
+        const pageWatermark = document.createElement('div');
+        pageWatermark.className = 'page-watermark';
+        pageEl.appendChild(pageWatermark);
 
         const gridEl = document.createElement('div');
         gridEl.className = `cards-grid grid-${cardsPerPage}`;
