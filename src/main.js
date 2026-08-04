@@ -124,8 +124,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     function getNextSerial() {
         const sales = getSalesHistory();
         if (sales.length === 0) return 1001;
-        const maxSerial = Math.max(...sales.map(s => parseInt(s.id)));
-        return isNaN(maxSerial) ? 1001 : maxSerial + 1;
+        const maxSerial = Math.max(...sales.map(s => {
+            const start = parseInt(s.id) || 1000;
+            const qty = parseInt(s.quantity) || 1;
+            return start + qty - 1;
+        }));
+        return isNaN(maxSerial) || !isFinite(maxSerial) ? 1001 : maxSerial + 1;
     }
 
     // Helper para alternar Pestañas (Tabs)

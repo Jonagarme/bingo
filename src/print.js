@@ -211,13 +211,18 @@ async function renderCards(count, gameId, comboParams = null) {
         }
 
         // Pie de página horizontal con Banner de Seguridad QR de la HOJA
+        const firstComboInfo = pageCardsList[0]?.comboInfo;
+        const pageTitleText = firstComboInfo 
+            ? `VERIFICACIÓN DE AUTENTICIDAD - SERIE #${firstComboInfo.serial} | HOJA ${firstComboInfo.sheetIndex} DE ${firstComboInfo.totalSheets}` 
+            : `VERIFICACIÓN DE AUTENTICIDAD DE HOJA ${pageIndex} DE ${pageCount}`;
+
         const pageFooter = document.createElement('div');
         pageFooter.className = 'page-horizontal-footer';
         pageFooter.innerHTML = `
             <div class="page-security-banner">
                 ${qrDataUrl ? `<img class="page-qr-img" src="${qrDataUrl}" alt="QR Hoja" />` : ''}
                 <div class="page-security-info">
-                    <div class="page-security-title">VERIFICACIÓN DE AUTENTICIDAD DE HOJA ${pageIndex} DE ${pageCount}</div>
+                    <div class="page-security-title">${pageTitleText}</div>
                     <div class="page-security-code">CÓDIGO DE FIRMA: <strong>${securityCode}</strong> | JUEGO #${gameId}</div>
                     <div class="page-security-sub">Escanee el QR con cualquier teléfono para validar la autenticidad de las ${pageCardsList.length} tablas de esta hoja</div>
                 </div>
