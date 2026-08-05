@@ -129,11 +129,11 @@
             <div style="display: flex; gap: 15px;">
               <div style="flex: 1;">
                 <label style="display:block; font-size: 0.9rem; margin-bottom: 5px; color: #94a3b8;">Cantidad de Combos:</label>
-                <input type="number" id="combo-qty-input" class="print-input" style="width: 100%; font-size: 1.1rem; padding: 8px;" min="1" max="100" value="1" />
+                <input type="number" id="combo-qty-input" class="print-input" style="width: 100%; font-size: 1.1rem; padding: 8px;" min="1" max="100" value="1" autocomplete="off" />
               </div>
               <div style="flex: 1;">
                 <label style="display:block; font-size: 0.9rem; margin-bottom: 5px; color: #94a3b8;">Serie Inicial:</label>
-                <input type="number" id="combo-serial-input" class="print-input" style="width: 100%; font-size: 1.1rem; padding: 8px;" min="1" value="1001" />
+                <input type="number" id="combo-serial-input" class="print-input" style="width: 100%; font-size: 1.1rem; padding: 8px;" min="1" value="1001" autocomplete="off" />
               </div>
             </div>
 
@@ -236,6 +236,18 @@
             </div>
           </div>
           
+          <!-- Control de Próxima Serie -->
+          <div style="background: rgba(255, 255, 255, 0.03); padding: 10px 15px; border-radius: 10px; border: 1px solid var(--glass-border); margin-bottom: 15px; display: flex; align-items: center; justify-content: space-between;">
+            <div style="text-align: left;">
+              <span style="font-size: 0.9rem; color: #cbd5e1; font-weight: 600;">Próxima Serie Inicial a Generar:</span>
+              <div style="font-size: 0.75rem; color: #94a3b8;">Serie consecutiva que se asignará al próximo combo vendido</div>
+            </div>
+            <div style="display: flex; gap: 8px; align-items: center;">
+              <input type="number" id="next-serial-setting" class="print-input" style="width: 110px; padding: 6px 10px; font-size: 0.95rem;" min="1" autocomplete="off" />
+              <button id="save-next-serial-btn" class="btn primary small">Establecer Serie</button>
+            </div>
+          </div>
+
           <div style="text-align: left; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;">
             <h4 style="font-size: 1.1rem; color: #cbd5e1;">Historial de Ventas</h4>
             <button id="clear-sales-btn" class="btn secondary small" style="background: rgba(239, 68, 68, 0.1); border-color: rgba(239, 68, 68, 0.2); color: #fca5a5;">Limpiar Historial</button>

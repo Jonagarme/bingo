@@ -121,15 +121,31 @@ document.addEventListener('DOMContentLoaded', async () => {
         localStorage.setItem('bingo_sales_history', JSON.stringify(sales));
     }
 
+    function setNextSerial(nextSerial) {
+        localStorage.setItem('bingo_next_serial', nextSerial.toString());
+    }
+
     function getNextSerial() {
         const sales = getSalesHistory();
-        if (sales.length === 0) return 1001;
-        const maxSerial = Math.max(...sales.map(s => {
-            const start = parseInt(s.id) || 1000;
-            const qty = parseInt(s.quantity) || 1;
-            return start + qty - 1;
-        }));
-        return isNaN(maxSerial) || !isFinite(maxSerial) ? 1001 : maxSerial + 1;
+        const storedNext = parseInt(localStorage.getItem('bingo_next_serial'));
+        
+        let maxFromSales = 1000;
+        if (sales.length > 0) {
+            const validSerials = sales.map(s => {
+                const start = parseInt(s.id) || 1000;
+                const qty = parseInt(s.quantity) || 1;
+                return start + qty - 1;
+            }).filter(num => !isNaN(num) && isFinite(num));
+            if (validSerials.length > 0) {
+                maxFromSales = Math.max(...validSerials);
+            }
+        }
+
+        const calculatedNext = maxFromSales >= 1000 ? maxFromSales + 1 : 1001;
+        if (!isNaN(storedNext) && storedNext > 0) {
+            return Math.max(storedNext, calculatedNext);
+        }
+        return calculatedNext;
     }
 
     // Helper para alternar Pestañas (Tabs)
@@ -307,6 +323,11 @@ document.addEventListener('DOMContentLoaded', async () => {
         dashSalesCount.textContent = totalSales;
         dashCardsCount.textContent = totalCards;
 
+        const nextSerialSetting = document.getElementById('next-serial-setting');
+        if (nextSerialSetting) {
+            nextSerialSetting.value = getNextSerial();
+        }
+
         // Eventos para reimpresión
         salesHistoryTbody.querySelectorAll('.reprint-sale-btn').forEach(btn => {
             btn.addEventListener('click', () => {
@@ -323,9 +344,26 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
     }
 
+    // Evento para establecer manualmente la próxima serie
+    const nextSerialSetting = document.getElementById('next-serial-setting');
+    const saveNextSerialBtn = document.getElementById('save-next-serial-btn');
+    if (saveNextSerialBtn && nextSerialSetting) {
+        saveNextSerialBtn.addEventListener('click', () => {
+            const val = parseInt(nextSerialSetting.value);
+            if (!isNaN(val) && val >= 1) {
+                setNextSerial(val);
+                comboSerialInput.value = getNextSerial();
+                alert(`Próxima serie inicial configurada correctamente a #${val}`);
+            } else {
+                alert('Por favor introduce un número de serie válido.');
+            }
+        });
+    }
+
     // Limpiar historial de ventas
     clearSalesBtn.addEventListener('click', () => {
         if (confirm('¿Estás seguro de que deseas vaciar el historial de ventas? Esto reiniciará las estadísticas.')) {
+            localStorage.removeItem('bingo_next_serial');
             saveSalesHistory([]);
             renderSalesHistory();
             comboSerialInput.value = getNextSerial();
@@ -356,6 +394,12 @@ document.addEventListener('DOMContentLoaded', async () => {
         comboQtyInput.value = 1;
         renderComboSelect();
     });
+
+    if (tabPrintCombo) {
+        tabPrintCombo.addEventListener('click', () => {
+            comboSerialInput.value = getNextSerial();
+        });
+    }
 
     // Impresión Simple (Confirmar)
     printConfirmBtn.addEventListener('click', () => {
@@ -403,6 +447,9 @@ document.addEventListener('DOMContentLoaded', async () => {
             gameId: gameId.toString()
         });
         saveSalesHistory(sales);
+
+        // Guardar la siguiente serie inicial consecutiva
+        setNextSerial(serial + qty);
 
         // Abrir pestaña de impresión
         const url = `/print.html?isCombo=true&comboName=${encodeURIComponent(name)}&comboSize=${size}&sheets=${sheets}&cardsPerSheet=${cardsPerSheet}&quantity=${qty}&startSerial=${serial}&gameId=${gameId}`;
